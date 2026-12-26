@@ -1,0 +1,98 @@
+name: Promote accepted geNASis Nextcloud 34 common image
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: genasis-nc34-common-final
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    if: github.repository == 'pi0n00r/truenas-containers'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE_REPOSITORY: ghcr.io/pi0n00r/genasis-nextcloud34-common
+      PAYLOAD_SOURCE_SHA: 5eef1caad232b54db02991e80ada3881549f9b00
+      CANDIDATE_DIGEST: sha256:5e1f3d4f8b4a94e3c1af4a8496c6050af7d9d648955fb86c4088e5cfbcba72e7
+      CANDIDATE_TAG: 34.0.7-candidate-5eef1caad232b54db02991e80ada3881549f9b00-51923195272
+      FINAL_TAG: 34.0.7-5eef1caad232b54db02991e80ada3881549f9b00
+    steps:
+      - name: Checkout reviewed approval
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Require exact installed acceptance record
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == refs/heads/master ]]
+          [[ "$GITHUB_RUN_ATTEMPT" == 1 ]]
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          import os
+          path = Path("apps/genasis-nextcloud34-common/promotion-approval.json")
+          if not path.is_file() or path.is_symlink():
+              raise SystemExit("No reviewed NC34 promotion approval is committed")
+          record = json.loads(path.read_text(encoding="utf-8"))
+          required = ("installed_receipt", "rollback_receipt", "client_push_ic_receipt")
+          if (
+              record.get("schema") != 1
+              or record.get("payload_source_sha") != os.environ["PAYLOAD_SOURCE_SHA"]
+              or record.get("candidate_digest") != os.environ["CANDIDATE_DIGEST"]
+              or any(not isinstance(record.get(key), str) or not record[key].strip() for key in required)
+          ):
+              raise SystemExit("NC34 promotion approval does not bind all required receipts")
+          print("Reviewed acceptance record binds image, installed, rollback and IC receipts")
+          PY
+
+      - name: Login to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up registry image tools
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+        with:
+          driver: docker-container
+
+      - name: Copy accepted OCI index to final tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          candidate="$IMAGE_REPOSITORY:$CANDIDATE_TAG"
+          final="$IMAGE_REPOSITORY:$FINAL_TAG"
+          source="$IMAGE_REPOSITORY@$CANDIDATE_DIGEST"
+          candidate_info=$(docker buildx imagetools inspect "$candidate")
+          candidate_digest=$(printf '%s\n' "$candidate_info" | sed -n 's/^Digest:[[:space:]]*//p')
+          [[ "$candidate_digest" == "$CANDIDATE_DIGEST" ]]
+          if docker buildx imagetools inspect "$final" >"$RUNNER_TEMP/nc34-final.txt" 2>"$RUNNER_TEMP/nc34-final.err"; then
+            existing=$(sed -n 's/^Digest:[[:space:]]*//p' "$RUNNER_TEMP/nc34-final.txt")
+            [[ "$existing" == "$CANDIDATE_DIGEST" ]] || { echo 'Final tag points elsewhere'; exit 1; }
+            echo 'Final tag already binds accepted digest'
+          else
+            grep -qi 'not found' "$RUNNER_TEMP/nc34-final.err" || { cat "$RUNNER_TEMP/nc34-final.err"; exit 1; }
+            docker buildx imagetools create --tag "$final" "$source"
+          fi
+          final_info=$(docker buildx imagetools inspect "$final")
+          final_digest=$(printf '%s\n' "$final_info" | sed -n 's/^Digest:[[:space:]]*//p')
+          [[ "$final_digest" == "$CANDIDATE_DIGEST" ]]
+          {
+            echo '## geNASis Nextcloud 34 accepted image'
+            echo "Payload source commit: $PAYLOAD_SOURCE_SHA"
+            echo "Promotion workflow commit: $GITHUB_SHA"
+            echo "Final tag: $final"
+            echo "Immutable image: $source"
+            echo "Final tag digest readback: $final_digest"
+            echo 'Catalog 1.2.3 and direct installer still require their own exact repin/readback.'
+          } >> "$GITHUB_STEP_SUMMARY"
