@@ -1,0 +1,9 @@
+**
+!image/
+!image/staged/
+!image/staged/**
+!image/hooks/
+!image/hooks/**
+!image/appstore-disabled.config.php
+!image/selected-apps.sh
+!image/stage-pinned-apps.sh

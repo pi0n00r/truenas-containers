@@ -1,0 +1,122 @@
+name: Build geNASis Nextcloud 34 common candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact reviewed 40-character commit to build
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: genasis-nc34-common-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  candidate:
+    if: github.repository == 'pi0n00r/truenas-containers'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Require reviewed default-branch source
+        shell: bash
+        env:
+          REVIEWED_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == refs/heads/master ]]
+          [[ "$REVIEWED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$REVIEWED_SHA" == "$GITHUB_SHA" ]]
+          [[ "$GITHUB_RUN_ATTEMPT" == 1 ]]
+          echo "Building reviewed source $REVIEWED_SHA"
+
+      - name: Checkout exact source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Select exact Python ABI
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+
+      - name: Verify source and prepare pinned offline apps
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
+          python3 -m venv .nc34-build-venv
+          . .nc34-build-venv/bin/activate
+          python3 -m pip install --only-binary=:all: --require-hashes -r apps/genasis-nextcloud34-common/requirements-build.txt
+          apps/genasis-nextcloud34-common/prepare-source.sh
+          export NC34_IMAGE_SOURCE_DIR="$PWD/apps/genasis-nextcloud34-common"
+          export NC34_PROVISION_SCRIPT="$NC34_IMAGE_SOURCE_DIR/provision_apps.py"
+          export NC34_APP_LOCK="$NC34_IMAGE_SOURCE_DIR/app-packages.lock.yaml"
+          export NC34_ARCHIVE_DIR="$NC34_IMAGE_SOURCE_DIR/image/cache"
+          python3 -m unittest discover \
+            -s apps/genasis-nextcloud34-common/tests \
+            -p 'test_*.py'
+
+      - name: Derive unique candidate tag
+        id: identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="34.0.7-candidate-${GITHUB_SHA}-${GITHUB_RUN_ID}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "lock_sha=$(sha256sum apps/genasis-nextcloud34-common/app-packages.lock.yaml | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+
+      - name: Login to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and publish one candidate
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: apps/genasis-nextcloud34-common
+          file: apps/genasis-nextcloud34-common/image/Dockerfile
+          push: true
+          platforms: linux/amd64
+          provenance: mode=max
+          sbom: true
+          tags: ghcr.io/pi0n00r/genasis-nextcloud34-common:${{ steps.identity.outputs.tag }}
+          build-args: |
+            LOCK_SHA256=${{ steps.identity.outputs.lock_sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/pi0n00r/truenas-containers
+            org.opencontainers.image.revision=${{ github.sha }}
+
+      - name: Record exact digest
+        shell: bash
+        env:
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+          IMAGE_TAG: ${{ steps.identity.outputs.tag }}
+          LOCK_SHA: ${{ steps.identity.outputs.lock_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$IMAGE_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          image="ghcr.io/pi0n00r/genasis-nextcloud34-common:$IMAGE_TAG"
+          observed=''
+          for attempt in 1 2 3 4 5; do
+            observed=$(docker buildx imagetools inspect "$image" 2>/dev/null | sed -n 's/^Digest:[[:space:]]*//p' | head -1 || true)
+            [[ "$observed" == "$IMAGE_DIGEST" ]] && break
+            sleep 10
+          done
+          [[ "$observed" == "$IMAGE_DIGEST" ]]
+          {
+            echo '## geNASis Nextcloud 34 common candidate'
+            echo "Source commit: $GITHUB_SHA"
+            echo "Lock SHA256: $LOCK_SHA"
+            echo "Tag: ghcr.io/pi0n00r/genasis-nextcloud34-common:$IMAGE_TAG"
+            echo "Immutable image: ghcr.io/pi0n00r/genasis-nextcloud34-common@$IMAGE_DIGEST"
+            echo 'Catalog/installer selection requires separate acceptance.'
+          } >> "$GITHUB_STEP_SUMMARY"

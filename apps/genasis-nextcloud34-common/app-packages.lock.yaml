@@ -1,0 +1,90 @@
+schema: 1
+status: candidate
+nextcloud:
+  version: 34.0.7
+  image: ghcr.io/pi0n00r/nextcloud-fpm:34.0.7-fpm-7f943c50@sha256:671ec32a8ad28325fe7097b18b7f92d021e105617b05b72528804334bcbe0b79
+  source_commit: b66584ac86d51ead2f582e103d772177c249b740
+  runtime_scripts_sha256: ac2f3054b6f582393356f77ed9734254d805d4b8946c75bdc9f7a4032c4a9c3e
+  retained_package_source_sha256: db71537d492c5966d8df7b89c1b877fb3cedab54cbf6baf0e0eddbf0bda6559c
+bundled_apps:
+  app_api: 34.0.0
+apps:
+  assistant:
+    version: 3.5.3
+    url: https://github.com/nextcloud-releases/assistant/releases/download/v3.5.3/assistant-v3.5.3.tar.gz
+    sha256: 07484934f7d4aa97591bb1b7916b9ea91da67788946ce5b0a516a6c611127c4a
+    nextcloud_min: 33
+    nextcloud_max: 34
+  calendar:
+    version: 6.7.2
+    url: https://github.com/nextcloud-releases/calendar/releases/download/v6.7.2/calendar-v6.7.2.tar.gz
+    sha256: 8981692ca06d9afd3111f3e0c5aad8344a32632102f902d260040cdb7de0567b
+    nextcloud_min: 34
+    nextcloud_max: 35
+  calendar_dashboard:
+    version: 0.1.0
+    url: https://github.com/pi0n00r/calendar-dashboard/releases/download/v0.1.0/calendar_dashboard-v0.1.0.tar.gz
+    sha256: 980ca082ba0cad8f53842f48d3000f9d23b2d433a1d574c0bc2aaedad97fbdd3
+    nextcloud_min: 34
+    nextcloud_max: 35
+  deck:
+    version: 1.18.7
+    url: https://github.com/nextcloud-releases/deck/releases/download/v1.18.7/deck-v1.18.7.tar.gz
+    sha256: be112594291801a5d62d35fde2ecb779a9128c16cd5825f7c82bd6cb39587bb8
+    nextcloud_min: 34
+    nextcloud_max: 34
+  notify_push:
+    version: 1.5.1
+    url: https://github.com/nextcloud-releases/notify_push/releases/download/v1.5.1/notify_push-v1.5.1.tar.gz
+    sha256: 0208e05578bb83cdfc0bc1e8e5004345c13be278d164d1873dee7f2cd75b2eb8
+    nextcloud_min: 30
+    nextcloud_max: 35
+    daemon_image: ghcr.io/truenas/containers/nextcloud-notify-push:1.5.1-638770d3@sha256:e83fcaf20a13fa7035330a1c5d71a5b9ea8e5bb513151a29b2922a08ccc1f68c
+  bridgette:
+    version: 0.5.3
+    url: https://github.com/pi0n00r/bridgette-app/releases/download/v0.5.3/bridgette-0.5.3.tar.gz
+    sha256: c5662710af5cd8c13492b96737230c4262fab1554bc5b73d954e3488ae30f48f
+    nextcloud_min: 34
+    nextcloud_max: 35
+  previewgenerator:
+    version: 5.16.0
+    url: https://github.com/nextcloud-releases/previewgenerator/releases/download/v5.16.0/previewgenerator-v5.16.0.tar.gz
+    sha256: c37a47ac32872fccfe4a6321e371eb3cb029682ed0db377005f6963deeb3e437
+    nextcloud_min: 33
+    nextcloud_max: 35
+  spreed:
+    version: 24.0.11
+    url: https://github.com/nextcloud-releases/spreed/releases/download/v24.0.11/spreed-v24.0.11.tar.gz
+    sha256: a296921916b08b94609519ebdd55d354f934c5a237b737fc7b41ea713d11d912
+    nextcloud_min: 34
+    nextcloud_max: 34
+  richdocuments:
+    version: 11.1.5
+    url: https://github.com/nextcloud-releases/richdocuments/releases/download/v11.1.5/richdocuments-v11.1.5.tar.gz
+    sha256: bc63211d1923f9a351ab3217b484af3c32ab9c0ae122aac4a06f7d0681190e0c
+    nextcloud_min: 34
+    nextcloud_max: 34
+  onlyoffice:
+    version: 10.2.1
+    url: https://github.com/ONLYOFFICE/onlyoffice-nextcloud/releases/download/v10.2.1/onlyoffice.tar.gz
+    sha256: 144998af0610ccd17ee8d7025e2f8001472da03f6dab90ff38039247825e3a9b
+    nextcloud_min: 33
+    nextcloud_max: 35
+  files_antivirus:
+    version: 6.5.1
+    url: https://github.com/nextcloud-releases/files_antivirus/releases/download/v6.5.1/files_antivirus-v6.5.1.tar.gz
+    sha256: ac28b1e78f3429a844c4425ec459f55aa7cf8fd461efd2ac6d84faf154d0e7ad
+    nextcloud_min: 32
+    nextcloud_max: 36
+context_agent:
+  version: 2.13.0
+  source_commit: acbe02960780f070835fc661bf6558c3072cd611
+  info_xml_url: https://raw.githubusercontent.com/nextcloud/context_agent/acbe02960780f070835fc661bf6558c3072cd611/appinfo/info.xml
+  info_xml_sha256: 6c6f47fe7d96e1a1cd445b28d61ab26bb8697ccc4dcc0924d93e58ddd55c40d0
+  image: ghcr.io/nextcloud/context_agent:2.13.0@sha256:2eb3fead9e0d66fe62cf3a47eb929acea171d1b1f46ffc660790d190c5f5b8c9
+calendar_widget_backport:
+  version: 6.7.2
+  status: optional_transitional
+  official_widget_sha256: 64fc6ec16d10bac242702114ee6d83fdc7b32f99e6d00020d7ba582f849253fb
+  patched_widget_sha256: d4d1097a262855cb36b9ff7f10c8b0fb3e27034fcbeab62c17993e6282480de3
+  widget_patch_sha256: 56e41a0da2cafc8b5d20cb5d4e08c7f8c7c075ef3677b51af10da134ebbc78da

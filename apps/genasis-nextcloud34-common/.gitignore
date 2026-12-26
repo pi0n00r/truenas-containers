@@ -1,0 +1,4 @@
+image/cache/
+image/staged/
+__pycache__/
+.pytest_cache/

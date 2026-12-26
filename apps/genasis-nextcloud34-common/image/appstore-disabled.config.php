@@ -1,0 +1,2 @@
+<?php
+$CONFIG = ['appstoreenabled' => false];
