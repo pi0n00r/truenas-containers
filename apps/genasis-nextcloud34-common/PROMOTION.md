@@ -15,7 +15,7 @@ installation and rollback; the OC receipt covers isolated Client Push to IC
 source ingestion and duplicate suppression. Neither receipt claims
 production recovery or recipient delivery.
 
-No approval file is included in this source review. A manual workflow
+The reviewed approval file is included after disposable qualification. A manual workflow
 copies the existing OCI index to the final 34.0.7-<payload source SHA> tag
 without rebuilding. It refuses to overwrite a divergent final tag and
 reads back the registry digest. The geNASis catalog chart and direct

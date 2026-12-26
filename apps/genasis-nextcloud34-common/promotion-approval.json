@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "payload_source_sha": "5eef1caad232b54db02991e80ada3881549f9b00",
+  "candidate_digest": "sha256:5e1f3d4f8b4a94e3c1af4a8496c6050af7d9d648955fb86c4088e5cfbcba72e7",
+  "installed_receipt": {
+    "path": "apps/genasis-nextcloud34-common/receipts/NC34-OCI-INSTALL-ROLLBACK-20261226.md",
+    "sha256": "bd7fd778c36af768c6884dbcf48b4fdfe509c6ef171a3e7a377a30ab9cb99047"
+  },
+  "rollback_receipt": {
+    "path": "apps/genasis-nextcloud34-common/receipts/NC34-OCI-INSTALL-ROLLBACK-20261226.md",
+    "sha256": "bd7fd778c36af768c6884dbcf48b4fdfe509c6ef171a3e7a377a30ab9cb99047"
+  },
+  "client_push_ic_receipt": {
+    "path": "apps/genasis-nextcloud34-common/receipts/OC-NC34-IC-QUALIFICATION-20261226.md",
+    "sha256": "de666f36d699ed0bb38606704928a9f6efc97e297f5cb61fe5986324341030e9"
+  }
+}
