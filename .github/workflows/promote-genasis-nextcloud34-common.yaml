@@ -48,15 +48,15 @@ jobs:
           expected = {
               "installed_receipt": (
                   "apps/genasis-nextcloud34-common/receipts/NC34-OCI-INSTALL-ROLLBACK-20261226.md",
-                  "9b7ad97d0b89008e675d5b120331c4964eb5f610cdfb1a841532a1d643023568",
+                  "bd7fd778c36af768c6884dbcf48b4fdfe509c6ef171a3e7a377a30ab9cb99047",
               ),
               "rollback_receipt": (
                   "apps/genasis-nextcloud34-common/receipts/NC34-OCI-INSTALL-ROLLBACK-20261226.md",
-                  "9b7ad97d0b89008e675d5b120331c4964eb5f610cdfb1a841532a1d643023568",
+                  "bd7fd778c36af768c6884dbcf48b4fdfe509c6ef171a3e7a377a30ab9cb99047",
               ),
               "client_push_ic_receipt": (
                   "apps/genasis-nextcloud34-common/receipts/OC-NC34-IC-QUALIFICATION-20261226.md",
-                  "4176c692bfb06134bf7a8e5f4ac75fdea347b26e61ca99d0c27a4446200b7df6",
+                  "de666f36d699ed0bb38606704928a9f6efc97e297f5cb61fe5986324341030e9",
               ),
           }
           if (

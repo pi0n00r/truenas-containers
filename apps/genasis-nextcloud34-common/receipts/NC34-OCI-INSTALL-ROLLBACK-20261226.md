@@ -23,11 +23,11 @@
 ## Isolated Client Push boundary
 
 - A single disposable Deck fixture was created: board 2, stack 5, card 6, assigned to test principal `nc34test`, due 2026-12-26T09:44:06Z. Independent authenticated OCS readback showed exact Deck due notification ID 7; the only earlier notification was unrelated first-run ID 6.
-- OC's isolated IC receipt is `OC-NC34-IC-QUALIFICATION-20261226.md`, SHA-256 `842c40d6cc037eeac89c8a1049d80fdcba5252d469f7b0ca79b7ec89017c7c83`. It reports one reconciled immutable `notification:7` event, duplicate replay inserting zero additional events, and zero dispatch attempts. That separate receipt governs IC source compatibility; it does not establish recipient delivery or production rollout.
+- OC's isolated IC receipt is `OC-NC34-IC-QUALIFICATION-20261226.md`, SHA-256 `764c3a33f332cf21cc03e6ce50d17459ccdab782422b5a82d5807fe810e3c2f2`. It reports one reconciled immutable `notification:7` event, duplicate replay inserting zero additional events, and zero dispatch attempts. That separate receipt governs IC source compatibility; it does not establish recipient delivery or production rollout.
 
 ## Boundaries
 
 - This is disposable installed, upgrade, rollback and source-ingestion evidence, not proof of production data/DB/secret recovery coverage. The direct installer `--apply` remains disabled pending a complete mount-recovery contract and exact final-image repin. Catalog 1.2.3, final OCI tag, installed catalog migration, train selection, and production deployment remain separate gates.
 - VM 1902 and the single fixture were still retained for evidence custody when this receipt was written; teardown must be read back before disposable hypervisor's Sunday 2026-12-27 01:00 Toronto all-VM backup.
 
-Public copy redacts host and network labels. Private original SHA256: 577409d4a74232837f402d9a2783bc595765b07829b8d6281fbdcf602f677421.
+Public copy redacts host and network labels. Private original SHA256: 084c1618ae1451970058e84e2cb602db6f658d4d4b544e586ed7c41fa01a2687.
