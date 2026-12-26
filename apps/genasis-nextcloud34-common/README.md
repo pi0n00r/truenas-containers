@@ -14,7 +14,8 @@ are untracked; raw archives are excluded from the Docker context. The stage
 manifest binds every extracted app tree to the lock.
 
 The separate manual GitHub Actions workflow is the publication path. It
-requires an exact reviewed source commit and produces a candidate tag whose
-full name includes the source commit. Consumers must pin the returned OCI
-digest. The catalog and direct installer must not select a candidate until
+requires an exact reviewed source commit and produces a candidate tag starting with 34.0.7-candidate- and containing the
+source commit. Consumers must pin the returned OCI digest. After installed
+qualification, a separate reviewed promotion must bind the same digest to a
+final 34.0.7-<source SHA> tag; this workflow does not promote it. The catalog and direct installer must not select a candidate until
 its installed, rollback, and notification integration gates pass.

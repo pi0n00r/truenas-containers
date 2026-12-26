@@ -40,6 +40,11 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Select exact Python ABI
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+
       - name: Verify source and prepare pinned offline apps
         shell: bash
         run: |
@@ -47,7 +52,7 @@ jobs:
           [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
           python3 -m venv .nc34-build-venv
           . .nc34-build-venv/bin/activate
-          python3 -m pip install PyYAML==6.0.2
+          python3 -m pip install --only-binary=:all: --require-hashes -r apps/genasis-nextcloud34-common/requirements-build.txt
           apps/genasis-nextcloud34-common/prepare-source.sh
           export NC34_IMAGE_SOURCE_DIR="$PWD/apps/genasis-nextcloud34-common"
           export NC34_PROVISION_SCRIPT="$NC34_IMAGE_SOURCE_DIR/provision_apps.py"
@@ -62,12 +67,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          tag="candidate-34.0.7-${GITHUB_SHA}-${GITHUB_RUN_ID}"
+          tag="34.0.7-candidate-${GITHUB_SHA}-${GITHUB_RUN_ID}"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "lock_sha=$(sha256sum apps/genasis-nextcloud34-common/app-packages.lock.yaml | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
 
       - name: Login to GHCR
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}

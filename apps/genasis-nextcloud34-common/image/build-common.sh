@@ -6,8 +6,8 @@ source_dir=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 runtime_scripts=${NC34_RUNTIME_SCRIPTS_DIR:?Set NC34_RUNTIME_SCRIPTS_DIR to the selected containers source configure-scripts}
 image_tag=${NC34_IMAGE_TAG:?Set NC34_IMAGE_TAG to a candidate image tag}
 case "$image_tag" in
-  *:candidate-*) ;;
-  *) echo 'NC34_IMAGE_TAG must use a candidate-* tag' >&2; exit 1 ;;
+  *:34.0.7-candidate-*) ;;
+  *) echo 'NC34_IMAGE_TAG must use a 34.0.7-candidate-* tag' >&2; exit 1 ;;
 esac
 
 python3 "$source_dir/prepare_common_image.py" \
