@@ -36,22 +36,45 @@ jobs:
           [[ "$GITHUB_REF" == refs/heads/master ]]
           [[ "$GITHUB_RUN_ATTEMPT" == 1 ]]
           python3 - <<'PY'
+          import hashlib
           import json
-          from pathlib import Path
           import os
+          from pathlib import Path
+
           path = Path("apps/genasis-nextcloud34-common/promotion-approval.json")
           if not path.is_file() or path.is_symlink():
               raise SystemExit("No reviewed NC34 promotion approval is committed")
           record = json.loads(path.read_text(encoding="utf-8"))
-          required = ("installed_receipt", "rollback_receipt", "client_push_ic_receipt")
+          expected = {
+              "installed_receipt": (
+                  "apps/genasis-nextcloud34-common/receipts/NC34-OCI-INSTALL-ROLLBACK-20261226.md",
+                  "9b7ad97d0b89008e675d5b120331c4964eb5f610cdfb1a841532a1d643023568",
+              ),
+              "rollback_receipt": (
+                  "apps/genasis-nextcloud34-common/receipts/NC34-OCI-INSTALL-ROLLBACK-20261226.md",
+                  "9b7ad97d0b89008e675d5b120331c4964eb5f610cdfb1a841532a1d643023568",
+              ),
+              "client_push_ic_receipt": (
+                  "apps/genasis-nextcloud34-common/receipts/OC-NC34-IC-QUALIFICATION-20261226.md",
+                  "4176c692bfb06134bf7a8e5f4ac75fdea347b26e61ca99d0c27a4446200b7df6",
+              ),
+          }
           if (
               record.get("schema") != 1
               or record.get("payload_source_sha") != os.environ["PAYLOAD_SOURCE_SHA"]
               or record.get("candidate_digest") != os.environ["CANDIDATE_DIGEST"]
-              or any(not isinstance(record.get(key), str) or not record[key].strip() for key in required)
           ):
-              raise SystemExit("NC34 promotion approval does not bind all required receipts")
-          print("Reviewed acceptance record binds image, installed, rollback and IC receipts")
+              raise SystemExit("NC34 promotion approval does not bind the candidate")
+          for key, (relative, digest) in expected.items():
+              evidence = Path(relative)
+              if (
+                  record.get(key) != {"path": relative, "sha256": digest}
+                  or not evidence.is_file()
+                  or evidence.is_symlink()
+                  or hashlib.sha256(evidence.read_bytes()).hexdigest() != digest
+              ):
+                  raise SystemExit(f"NC34 promotion approval missing exact {key} evidence")
+          print("Reviewed acceptance record and exact receipt bytes verified")
           PY
 
       - name: Login to GHCR

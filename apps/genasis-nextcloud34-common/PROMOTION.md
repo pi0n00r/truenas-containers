@@ -5,15 +5,18 @@ sha256:5e1f3d4f8b4a94e3c1af4a8496c6050af7d9d648955fb86c4088e5cfbcba72e7
 and came from payload source commit
 5eef1caad232b54db02991e80ada3881549f9b00.
 
-The final-promotion workflow cannot run successfully until a reviewed
-promotion-approval.json is committed here with schema 1, that exact
-payload_source_sha and candidate_digest, and nonempty installed_receipt,
-rollback_receipt, and client_push_ic_receipt fields. Receipt identifiers
-must reference exact disposable installed, recovery, and IC compatibility
-evidence; no secret values belong in this record.
+The workflow requires a separately reviewed promotion-approval.json committed
+here with schema 1 and the exact payload source SHA and candidate digest.
+Each installed_receipt, rollback_receipt, and client_push_ic_receipt field
+must be an object with path and sha256 matching the fixed paths and hashes
+in the workflow. The referenced receipt files are committed in receipts/
+and are rehashed at promotion time. The same NC receipt covers both
+installation and rollback; the OC receipt covers isolated Client Push to IC
+source ingestion and duplicate suppression. Neither receipt claims
+production recovery or recipient delivery.
 
-After that gate, a manual workflow copies the existing OCI index to the
-final 34.0.7-<payload source SHA> tag. It does not rebuild. It refuses to
-overwrite a final tag bound to a different digest and verifies the final
-registry digest. The separate geNASis catalog package 1.2.3 and direct
-installer must be repinned and qualified before user-facing selection.
+No approval file is included in this source review. A manual workflow
+copies the existing OCI index to the final 34.0.7-<payload source SHA> tag
+without rebuilding. It refuses to overwrite a divergent final tag and
+reads back the registry digest. The geNASis catalog chart and direct
+installer require their own exact repin and qualification.
