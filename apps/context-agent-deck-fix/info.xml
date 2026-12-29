@@ -44,7 +44,7 @@ Positive:
 	<external-app>
 		<docker-install>
 			<registry>ghcr.io</registry>
-			<image>pi0n00r/context_agent</image>
+			<image>pi0n00r/genasis-context-agent</image>
 			<image-tag>2.13.0.1</image-tag>
 		</docker-install>
         <routes>
