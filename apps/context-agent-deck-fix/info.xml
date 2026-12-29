@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<!--
+  - SPDX-FileCopyrightText: 2024 Nextcloud GmbH and Nextcloud contributors
+  - SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<info>
+	<id>context_agent</id>
+	<name>Nextcloud Context Agent</name>
+	<summary>Let Nextcloud assistant take off tasks from your todo list.</summary>
+	<description>
+	<![CDATA[
+Let Nextcloud Assistant take off tasks from your todo list. Context Agent provides the AI chat in Assistant with the tools to perform actions in your Nextcloud upon sending instructions in a chat message, for example
+- sending an email
+- writing a message in a Talk room
+- creating calendar entries
+
+and much more. 
+
+This app needs Nextcloud Assistant and an AI provider to work.
+Read [the documentation](https://docs.nextcloud.com/server/latest/admin_manual/ai/app_context_agent.html).
+
+## Ethical AI Rating
+
+### Rating: 🟢
+
+Positive:
+
+* The software for this app is open source, no trained AI model is used
+]]>
+	</description>
+	<version>2.13.0.1</version>
+	<licence>MIT</licence>
+	<author mail="mklehr@gmx.net" homepage="https://marcelklehr.de">Marcel Klehr</author>
+	<namespace>ContextAgent</namespace>
+	<category>tools</category>
+	<category>ai</category>
+	<website>https://github.com/nextcloud/context_agent</website>
+	<bugs>https://github.com/nextcloud/context_agent/issues</bugs>
+	<screenshot>https://github.com/nextcloud/context_agent/blob/main/img/screenshot.png?raw=true</screenshot>
+	<repository type="git">https://github.com/nextcloud/context_agent</repository>
+	<dependencies>
+		<nextcloud min-version="31.0.8" max-version="35"/>
+	</dependencies>
+	<external-app>
+		<docker-install>
+			<registry>ghcr.io</registry>
+			<image>pi0n00r/context_agent</image>
+			<image-tag>2.13.0.1</image-tag>
+		</docker-install>
+        <routes>
+			<route>
+				<url>^/mcp</url>
+				<verb>POST,GET,DELETE</verb>
+				<access_level>USER</access_level>
+				<headers_to_exclude>[]</headers_to_exclude>
+			</route>
+		</routes>
+	</external-app>
+</info>
