@@ -14,7 +14,7 @@ Let Nextcloud Assistant take off tasks from your todo list. Context Agent provid
 - writing a message in a Talk room
 - creating calendar entries
 
-and much more. 
+and much more.
 
 This app needs Nextcloud Assistant and an AI provider to work.
 Read [the documentation](https://docs.nextcloud.com/server/latest/admin_manual/ai/app_context_agent.html).
