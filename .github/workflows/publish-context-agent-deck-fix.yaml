@@ -66,7 +66,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if docker buildx imagetools inspect ghcr.io/pi0n00r/context_agent:2.13.0.1 >/dev/null 2>&1; then
+          if docker buildx imagetools inspect ghcr.io/pi0n00r/genasis-context-agent:2.13.0.1 >/dev/null 2>&1; then
             echo 'Release image tag already exists; refusing to overwrite it' >&2
             exit 1
           fi
@@ -80,7 +80,7 @@ jobs:
           platforms: linux/amd64
           provenance: mode=max
           sbom: true
-          tags: ghcr.io/pi0n00r/context_agent:2.13.0.1
+          tags: ghcr.io/pi0n00r/genasis-context-agent:2.13.0.1
           labels: |
             org.opencontainers.image.revision=${{ github.sha }}
 
@@ -91,6 +91,6 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$IMAGE_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
-          published=$(docker buildx imagetools inspect ghcr.io/pi0n00r/context_agent:2.13.0.1 | sed -n 's/^Digest: *//p' | head -1)
+          published=$(docker buildx imagetools inspect ghcr.io/pi0n00r/genasis-context-agent:2.13.0.1 | sed -n 's/^Digest: *//p' | head -1)
           [[ "$published" == "$IMAGE_DIGEST" ]]
-          echo "ghcr.io/pi0n00r/context_agent:2.13.0.1@$IMAGE_DIGEST"
+          echo "ghcr.io/pi0n00r/genasis-context-agent:2.13.0.1@$IMAGE_DIGEST"
